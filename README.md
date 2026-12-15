@@ -59,4 +59,9 @@ Four weeks | December 15, 2026 – January 11, 2027
 
 **Week 1: Data Familiarization**
 
+- Day 1: Environment setup, dataset exploration, initial data dictionary and ATT&CK technique selection completed.
+- Next: Continue Week 1 data familiarization and prepare for detection engineering.
+
+**Week 1: Data Familiarization**
+
 Currently exploring Windows security telemetry and documenting initial findings.
