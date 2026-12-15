@@ -221,3 +221,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Raw security datasets (kept locally, not committed)
+datasets/raw/
