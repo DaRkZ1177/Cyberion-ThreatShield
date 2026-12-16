@@ -59,7 +59,14 @@ Four weeks | December 15, 2026 – January 11, 2027
 
 **Week 1: Data Familiarization**
 
-- Day 1: Environment setup, dataset exploration, initial data dictionary and ATT&CK technique selection completed.
+- **Day 1:** Environment setup, dataset exploration, initial data dictionary, and MITRE ATT&CK technique selection completed.
+- **Day 2:** Telemetry source assessment, EVTX sample inventory review, Zeek network investigation, data-quality assessment, and initial technique-to-telemetry mapping completed.
+- **Datasets:** EVTX-ATTACK-SAMPLES and UWF-ZeekData22 retained for analysis.
+- **Next:** Complete Week 1 familiarization and prepare the detection engineering environment.
+
+**Upcoming Phase: Detection Engineering**
+
+Development and testing of Sigma detection rules, ATT&CK coverage mapping, and correlation-based detections.ploration, initial data dictionary and ATT&CK technique selection completed.
 - Next: Continue Week 1 data familiarization and prepare for detection engineering.
 
 **Week 1: Data Familiarization**
