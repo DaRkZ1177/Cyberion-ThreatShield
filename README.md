@@ -57,18 +57,21 @@ Four weeks | December 15, 2026 – January 11, 2027
 
 ## Status
 
-**Week 1: Data Familiarization**
+**Week 1: Data Familiarization | Completed**
 
-- **Day 1:** Environment setup, dataset exploration, initial data dictionary, and MITRE ATT&CK technique selection completed.
-- **Day 2:** Telemetry source assessment, EVTX sample inventory review, Zeek network investigation, data-quality assessment, and initial technique-to-telemetry mapping completed.
-- **Datasets:** EVTX-ATTACK-SAMPLES and UWF-ZeekData22 retained for analysis.
-- **Next:** Complete Week 1 familiarization and prepare the detection engineering environment.
+- **Day 1:** Environment setup, dataset loading, initial exploration and ATT&CK technique selection.
+- **Day 2:** Telemetry assessment, EVTX sample inventory, Zeek investigation, data-quality assessment and preliminary technique mapping.
+- **Day 3:** Restored and finalized the initial data dictionary, refined six ATT&CK technique candidates with supporting evidence and limitations, validated the notebook and synchronized the latest changes with GitHub.
 
-**Upcoming Phase: Detection Engineering**
+**Datasets:**
+- EVTX-ATTACK-SAMPLES
+- UWF-ZeekData22
 
-Development and testing of Sigma detection rules, ATT&CK coverage mapping, and correlation-based detections.ploration, initial data dictionary and ATT&CK technique selection completed.
-- Next: Continue Week 1 data familiarization and prepare for detection engineering.
+**Current Project Status:** Week 1 documentation and familiarization completed. The selected techniques remain candidates pending detection engineering and testing.
 
-**Week 1: Data Familiarization**
+**Upcoming Phase: Week 2: Detection Engineering**
 
-Currently exploring Windows security telemetry and documenting initial findings.
+- Learn and implement Sigma detection rules.
+- Develop and test at least 10 initial detection rules.
+- Begin the MITRE ATT&CK coverage matrix.
+- Evaluate detection quality and false-positive considerations.
