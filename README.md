@@ -208,6 +208,24 @@ The project follows an evidence-driven workflow:
 Investigation conclusions are based on available evidence. Missing telemetry and inconclusive findings are documented rather than treated as confirmed malicious activity.
 
 ---
+### Current Progress
+
+**Week 2 - Day 1: Complete**
+
+- [x] Investigated 20 MITRE ATT&CK techniques.
+- [x] Assessed detection feasibility.
+- [x] Documented supporting telemetry and evidence.
+- [x] Identified telemetry limitations.
+
+**Next Phase: Sigma Detection Engineering**
+
+- [ ] Develop 15+ Sigma detection rules.
+- [ ] Develop 3+ correlation-style rules.
+- [ ] Validate detections and document false positives.
+- [ ] Complete ATT&CK coverage matrix.
+- [ ] Conduct 2+ threat hunts.
+- [ ] Prepare 2+ incident case reports.
+- [ ] Develop 3+ incident response playbooks.
 
 ## Disclaimer
 
