@@ -2,9 +2,10 @@
 
 **Project:** Cyberion ThreatShield  
 **Engagement:** CDL-DET-V2  
-**Assessment Phase:** Week 1  
+**Assessment Phase:** Completed (Week 1 to W2 D1)  
 **Total Techniques Assessed:** 20  
-**Scope Status:** Locked
+**Scope Status:** Locked  
+**Last Assessment Update:** W2 D1
 
 ---
 
@@ -32,6 +33,14 @@ These investigation outcomes are separate from final detection coverage.
 
 All 20 techniques were retained in the assessment scope to satisfy the project assessment requirement. Retention does not imply that a technique is currently detectable.
 
+### Sigma Feasibility Classifications
+
+- **Rule-ready:** Available evidence supports beginning focused Sigma rule development.
+- **Further Investigation Required:** Suspicious or related behaviour was observed, but additional validation is needed before reliable rule development.
+- **Not Currently Feasible:** Available telemetry is insufficient to support a reliable detection.
+
+These classifications do not mean that Sigma rules have already been authored or validated.
+
 ---
 
 ## 2. Credential Access
@@ -39,44 +48,51 @@ All 20 techniques were retained in the assessment scope to satisfy the project a
 ### T1110 - Brute Force
 
 **Investigation Outcome:** Inconclusive  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Further Investigation Required
 
 **Evidence:**
+
 - Event ID 4625: 1 failed logon.
 - Event ID 4771: 2 Kerberos pre-authentication failures.
 - Event ID 4776: 10 credential validation records.
+- The available failures did not establish a sufficient repeated authentication pattern to confirm brute-force activity.
 
-The available failures did not establish a sufficient repeated authentication pattern to confirm brute-force activity.
+**Limitation:**
 
-**Limitation:** Authentication failures were sparse, and most Event ID 4776 records had successful status codes.
+Authentication failures were sparse, and most Event ID 4776 records had successful status codes.
 
 ### T1003.006 - DCSync
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - Event ID 4662 records in `CA_DCSync_4662.evtx`.
 - Directory replication rights included:
   - DS-Replication-Get-Changes.
   - DS-Replication-Get-Changes-All.
 - The records were associated with DC1.insecurebank.local and the Administrator account.
+- The combination of replication rights in the dedicated DCSync sample supports DCSync behaviour.
 
-The combination of replication rights in the dedicated DCSync sample supports DCSync behaviour.
+**Limitation:**
 
-**Limitation:** The finding represents activity in a dedicated attack sample, not proof of compromise in a production environment.
+The finding represents activity in a dedicated attack sample, not proof of compromise in a production environment.
 
 ### T1003.001 - LSASS Memory
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - Sysmon Event ID 10 process-access records targeting LSASS.
 - Event ID 4656 and 4663 records showing access to LSASS.
 - Supporting process activity in dedicated LSASS dumping samples.
-
-The evidence supports suspicious LSASS process-access and memory-dumping behaviour.
+- The evidence supports suspicious LSASS process-access and memory-dumping behaviour.
 
 ---
 
@@ -85,32 +101,38 @@ The evidence supports suspicious LSASS process-access and memory-dumping behavio
 ### T1021.001 - Remote Desktop Protocol
 
 **Investigation Outcome:** Confirmed activity  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - 11 TerminalServices Event ID 1149 records.
 - Event ID 4624 records containing RemoteInteractive Logon Type 10.
 - Dedicated RDP tunnelling sample context.
+- RDP-related authentication and connection activity was observed.
 
-RDP-related authentication and connection activity was observed.
+**Limitation:**
 
-**Limitation:** The available records do not establish that every RDP connection was malicious.
+The available records do not establish that every RDP connection was malicious.
 
 ### T1021.002 - SMB/Windows Admin Shares
 
 **Investigation Outcome:** Confirmed activity  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - 950 Event ID 5145 records.
 - 869 records in `LM_5145_Remote_FileCopy.evtx`.
 - Access checks involving the C$ administrative share.
-- Account `EXAMPLE\Administrator`.
-- Source IP `10.0.2.15`.
+- Account EXAMPLE\Administrator.
+- Source IP 10.0.2.15.
+- The records establish SMB administrative-share access activity.
 
-The records establish SMB administrative-share access activity.
+**Limitation:**
 
-**Limitation:** Event ID 5145 access checks alone do not prove successful file transfer or execution.
+Event ID 5145 access checks alone do not prove successful file transfer or execution.
 
 ---
 
@@ -119,39 +141,48 @@ The records establish SMB administrative-share access activity.
 ### T1059.001 - PowerShell
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - PowerShell Script Block Logging Event ID 4104.
 - Script activity in phishing and LSASS memory-dumping samples.
 - Sysmon process creation records containing PowerShell-related activity.
-
-The samples provide evidence of PowerShell execution associated with attacker behaviours.
+- The samples provide evidence of PowerShell execution associated with attacker behaviours.
 
 ### T1059.003 - Windows Command Shell
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - Sysmon Event ID 1 process creation.
 - Security Event ID 4688.
 - Command-shell activity in Pass-the-Hash, scheduled-task, WMI, and persistence-related samples.
-
-The investigation identified command-shell execution in dedicated attack samples.
+- The investigation identified command-shell execution in dedicated attack samples.
 
 ### T1053.005 - Scheduled Task
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - Event ID 4698: Scheduled task creation.
 - Event ID 4699: Scheduled task deletion.
 - Event ID 4702: Scheduled task updates.
 - Supporting process activity involving `schtasks.exe`.
+- 11 lifecycle records across 5 datasets.
+- 9 schtasks-related process records across 6 datasets.
+- The samples contain scheduled-task creation, modification, deletion, and execution behaviour.
 
-The samples contain scheduled-task creation and execution behaviour.
+**Limitation:**
+
+Some scheduled-task modifications involve potentially legitimate Windows tasks. Task content was inconsistently populated, and process execution telemetry does not always provide the complete task lifecycle.
 
 ---
 
@@ -160,41 +191,49 @@ The samples contain scheduled-task creation and execution behaviour.
 ### T1055 - Process Injection
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - Sysmon Event ID 8 CreateRemoteThread.
 - Sysmon Event ID 10 Process Access.
 - Examples include PowerShell targeting Notepad and other dedicated injection samples.
-
-The records support process-injection-related behaviour.
+- The records support process-injection-related behaviour.
 
 ### T1070.001 - Clear Windows Event Logs
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - 21 Event ID 1102 records across the dataset.
 - Dedicated `DE_1102_security_log_cleared.evtx` sample.
 - Event ID 1102 recorded on PC01.example.corp.
+- The records confirm Security audit log clearing behaviour.
 
-The records confirm Security audit log clearing behaviour.
+**Limitation:**
 
-**Limitation:** Attribution and malicious intent were not independently established.
+Attribution and malicious intent were not independently established.
 
 ### T1112 - Modify Registry
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - 242 Sysmon registry events.
 - Registry modifications involving UAC settings, PowerShell logging policy, RDP configuration, service settings, and persistence-related locations.
+- Dedicated attack samples demonstrate adversarial registry modification.
+- Supporting process execution involving registry manipulation utilities.
 
-Dedicated attack samples demonstrate adversarial registry modification.
+**Limitation:**
 
-**Limitation:** Not all registry changes in the dataset are malicious.
+Not all registry changes in the dataset are malicious. Detection logic should focus on distinct suspicious modification behaviours rather than broadly alerting on every registry operation.
 
 ---
 
@@ -203,29 +242,55 @@ Dedicated attack samples demonstrate adversarial registry modification.
 ### T1547.001 - Registry Run Keys/Startup Folder
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - Sysmon Event IDs 12 and 13.
 - Four Run/RunOnce-related records.
 - Dedicated hidden Run-key persistence sample.
 - Registry values referencing executable paths.
+- Supporting registry manipulation commands.
 
-The evidence supports Run-key persistence configuration.
+**Limitation:**
 
-**Limitation:** Startup-folder evidence was not identified, and execution at startup was not independently established for every value.
+Startup-folder evidence was not identified, and execution at startup was not independently established for every value.
 
 ### T1543.003 - Windows Service
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - Four Event ID 7045 service-installation records.
 - Suspicious service names and image paths in dedicated attack samples.
 - Supporting Sysmon service registry modifications.
+- Examples include suspicious service image paths and services configured to execute unexpected binaries.
 
-The evidence supports service installation and suspicious service configuration behaviour.
+**Limitation:**
+
+Only four direct service-installation records were identified. Registry modifications and process activity provide supporting context but do not independently establish service installation.
+
+### T1569.002 - Service Execution
+
+**Investigation Outcome:** Confirmed  
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
+
+**Evidence:**
+
+- Event ID 7045 service installation records.
+- Event ID 7036 service state-change records.
+- Supporting process creation involving service execution.
+- Service-related process activity across multiple datasets.
+- Process relationships involving `services.exe` and suspicious service execution contexts.
+
+**Limitation:**
+
+Service state changes alone do not prove malicious execution. The presence of `services.exe` as a parent process is not independently malicious.
 
 ---
 
@@ -234,51 +299,75 @@ The evidence supports service installation and suspicious service configuration 
 ### T1046 - Network Service Discovery
 
 **Investigation Outcome:** Confirmed probing behaviour  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - Zeek network connection telemetry.
 - Multiple unique destination ports.
 - Repeated connection attempts with unsuccessful connection states.
 - Supporting Windows network telemetry.
+- The evidence supports network service discovery-like probing.
 
-The evidence supports network service discovery-like probing.
+**Limitation:**
 
-**Limitation:** Probing behaviour does not independently establish malicious intent.
+Probing behaviour does not independently establish malicious intent.
 
 ### T1018 - Remote System Discovery
 
-**Investigation Outcome:** Inconclusive  
-**Scope Decision:** Keep
+**Investigation Outcome:** Confirmed discovery-like activity  
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Further Investigation Required
 
 **Evidence:**
-- Dedicated Invoke-UserHunter sample.
-- Supporting Sysmon network connection records.
-- Zeek connection relationships.
 
-**Limitation:** Direct remote-host enumeration output was not established. Network connections alone were insufficient to confirm remote-system discovery.
+- Dedicated Invoke-UserHunter sample.
+- LDAP communication over port 389 to an internal destination.
+- Sysmon Event ID 3 network connection records showing SMB connections over port 445 to multiple internal destination hosts.
+- Seven unique internal destination hosts were observed in the identified UserHunter sample.
+
+**Limitation:**
+
+The evidence supports remote-system discovery-like activity, but direct remote-host enumeration output was not established. Network connections alone are insufficient to establish a reliable general-purpose detection.
 
 ### T1087.001 - Account Discovery: Local Account
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - `net user` execution in `LM_typical_IIS_webshell_sysmon_1_10_traces.evtx`.
 - Process chain involving `w3wp.exe`, `cmd.exe`, `net.exe`, and `net1.exe`.
+- Additional `whoami` execution involving account and user information enumeration.
+- The evidence supports local account enumeration.
 
-The evidence supports local account enumeration.
+**Limitation:**
+
+Some broader command matches involved unrelated account or system activity. Detection logic should focus on specific enumeration commands and execution context.
 
 ### T1069.001 - Permission Groups Discovery: Local Groups
 
-**Investigation Outcome:** Inconclusive  
-**Scope Decision:** Keep
+**Investigation Outcome:** Confirmed  
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Further Investigation Required
 
 **Evidence:**
-- Supporting `whoami` and group/privilege-related command activity.
-- Event ID 4732 group membership modification records.
 
-**Limitation:** Group membership modification is not group enumeration. Direct local-group discovery was not established.
+- Two Sysmon Event ID 1 process creation records in `sysmon_exec_from_vss_persistence.evtx`.
+- Both records contain `whoami /groups` execution.
+- The execution sequence includes:
+  - `cmd.exe /c whoami /groups`, launched by `notepad.exe`.
+  - `whoami /groups`, launched by `cmd.exe`.
+- The records provide direct evidence of local group membership discovery.
+
+**Limitation:**
+
+Both records originate from one dataset and the same execution sequence. No direct evidence was identified for `net localgroup`, `Get-LocalGroup`, or `Get-LocalGroupMember`.
+
+Event ID 4732 represents group membership modification, not group enumeration, and is not treated as direct discovery evidence.
 
 ---
 
@@ -287,30 +376,49 @@ The evidence supports local account enumeration.
 ### T1105 - Ingress Tool Transfer
 
 **Investigation Outcome:** Confirmed  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Rule-ready
 
 **Evidence:**
+
 - Dedicated `smbmap_upload_exec_sysmon.evtx` sample.
 - Sysmon Event ID 3 SMB connections over TCP port 445.
 - Event ID 11 file creation.
 - Event ID 1 command execution through WMI.
 - Subsequent `rundll32.exe` activity.
+- A broader process-command-line investigation identified 17 potential transfer-related records across 11 datasets.
 
-The combined evidence supports ingress transfer behaviour in the dedicated SMBMap upload sample.
+Additional examples include:
 
-**Limitation:** The exact transfer operation and the relationship between the transferred content and every created file were not independently established.
+- `sysmon_11_1_lolbas_downldr_desktopimgdownldr.evtx`: `desktopimgdownldr.exe` invoked with a remote HTTPS URL.
+- `exec_sysmon_1_7_jscript9_defense_evasion.evtx`: `regsvr32.exe` invoked with a remote scriptlet URL.
+- `exec_sysmon_1_lolbin_renamed_regsvr32_scrobj.evtx`: Renamed `regsvr32` executable invoked with a remote URL.
+- `exec_sysmon_lobin_regsvr32_sct.evtx`: `regsvr32.exe` invoked with a remote scriptlet URL.
+- `LM_sysmon_psexec_smb_meterpreter.evtx`: Suspicious PowerShell execution associated with remote execution activity.
+
+**Limitation:**
+
+URL presence and remote content execution do not independently prove successful file transfer. Some matches represent remote execution or content loading rather than a confirmed downloaded file. Network and file-creation telemetry should be used for further validation.
 
 ### T1071.004 - Application Layer Protocol: DNS
 
 **Investigation Outcome:** Inconclusive  
-**Scope Decision:** Keep
+**Scope Decision:** Keep  
+**Sigma Feasibility:** Not Currently Feasible
 
 **Evidence:**
+
 - 7,973 DNS records in the Zeek dataset.
 - 7,972 UDP records and 1 TCP record.
+- 7,964 unique connection UIDs.
 - DNS communication involving internal systems and external resolvers.
+- The available dataset provides connection metadata but does not expose application-level DNS query details.
 
-**Limitation:** DNS query names, record types, answers, and response codes were unavailable. DNS-based command and control was not established.
+**Limitation:**
+
+DNS query names, record types, answers, and response codes were unavailable. DNS-based command and control was not established.
+
+The available telemetry is insufficient to investigate suspicious domain patterns, DNS tunnelling, or DNS-based command-and-control communication reliably.
 
 ---
 
@@ -319,25 +427,63 @@ The combined evidence supports ingress transfer behaviour in the dedicated SMBMa
 | Category | Count |
 |---|---:|
 | Techniques assessed | 20 |
-| Confirmed technique-related behaviour | 16 |
-| Inconclusive investigations | 4 |
+| Confirmed technique-related behaviour | 18 |
+| Inconclusive investigations | 2 |
 | Techniques retained in scope | 20 |
+| Sigma feasibility: Rule-ready | 16 |
+| Sigma feasibility: Further Investigation Required | 3 |
+| Sigma feasibility: Not Currently Feasible | 1 |
 | Sigma rules authored during assessment | 0 |
 
-## 10. Scope Lock
+**Inconclusive investigations:**
+
+- T1110 - Brute Force.
+- T1071.004 - DNS.
+
+**Further investigation required for Sigma development:**
+
+- T1110 - Brute Force.
+- T1018 - Remote System Discovery.
+- T1069.001 - Local Groups Discovery.
+
+**Not currently feasible for Sigma development:**
+
+- T1071.004 - DNS.
+
+The 16 Rule-ready classifications indicate potential for focused Sigma development. They do not represent 16 completed or validated detections.
+
+---
+
+## 10. Scope Lock and Detection Coverage
 
 All 20 techniques were retained for the assessment phase.
 
 This scope decision does not imply that all techniques have detection coverage.
 
-Final coverage classifications will be assigned after detection engineering and validation:
+The following final coverage classifications will be assigned after detection engineering and validation:
 
-- Covered
-- Partially Covered
-- Not Covered
+- **Covered:** A corresponding detection rule has been authored and successfully validated against relevant telemetry.
+- **Partially Covered:** A detection rule covers only part of the observed technique behaviour or has limited validation.
+- **Not Covered:** No sufficiently validated detection rule exists for the technique.
 
 Every coverage claim must be supported by a corresponding tested detection rule.
 
-**Assessment Status: Complete**  
-**Scope Status: Locked**  
-**Next Phase: Detection Engineering and ATT&CK Coverage Mapping**
+Sigma rule IDs and final coverage classifications will be populated during the detection engineering phase.
+
+### Next Phase: Detection Engineering and ATT&CK Coverage Mapping
+
+Planned activities:
+
+1. Select evidence-backed detection candidates.
+2. Develop at least 15 Sigma detection rules.
+3. Develop at least 3 correlation-style Sigma rules.
+4. Validate detections against available telemetry.
+5. Document detection logic, relevant fields, severity rationale, and false-positive considerations.
+6. Update the MITRE ATT&CK coverage matrix based on actual rule validation.
+7. Conduct at least 2 hypothesis-driven threat hunts.
+8. Prepare at least 2 full incident case reports.
+9. Develop at least 3 incident response playbooks.
+
+**Assessment Status:** Complete  
+**Scope Status:** Locked  
+**Next Phase:** Detection Engineering and ATT&CK Coverage Mapping
