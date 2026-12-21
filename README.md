@@ -2,129 +2,28 @@
 
 **Evidence-Based Detection Engineering | Threat Hunting | MITRE ATT&CK | Incident Response**
 
-Cyberion ThreatShield is a four-week, hands-on cybersecurity detection engineering and threat hunting project focused on analyzing real security telemetry, identifying attacker behaviours, developing evidence-based Sigma detection rules, conducting structured threat hunts, and documenting security investigations.
+Cyberion ThreatShield is a four-week, hands-on cybersecurity detection engineering and threat hunting engagement focused on analyzing real-world security telemetry, identifying attacker behaviours, developing evidence-based Sigma detections, conducting structured threat hunts, and documenting security investigations.
 
-The project follows the Cyberion Defense Labs Detection Engineering & Threat Hunting engagement requirements (CDL-DET-V2).
+The project follows the **Cyberion Defense Labs Detection Engineering & Threat Hunting Engagement, PRD v2.0 (CDL-DET-V2)**.
 
 ---
 
 ## Project Objectives
 
-- Analyze real-world Windows and network security telemetry.
-- Identify attacker behaviours and map them to MITRE ATT&CK.
-- Develop and validate Sigma detection rules against actual attack data.
-- Build an ATT&CK coverage matrix to evaluate detection visibility.
+- Assess attacker techniques using the MITRE ATT&CK framework.
+- Analyze publicly available Windows and network telemetry datasets.
+- Develop and validate Sigma detection rules.
+- Identify opportunities for multi-event and cross-source correlation.
 - Conduct hypothesis-driven threat hunts.
-- Investigate security events and produce incident reports.
+- Investigate confirmed detections and document incident findings.
 - Develop practical incident response playbooks.
-- Document indicators of compromise and investigation findings.
+- Evaluate detection coverage, false positives, and detection limitations.
 
----
+## Project Scope
 
-## Project Status
+This is an individual detection engineering engagement. The project focuses on telemetry analysis, detection development, threat hunting, and incident documentation.
 
-**Current Phase:** Week 1 Complete  
-**Next Phase:** Week 2, Day 1  
-**Overall Duration:** 4 Weeks
-
-| Milestone | Status |
-|---|---|
-| Environment setup and validation | Complete |
-| Dataset familiarization | Complete |
-| Telemetry inventory | Complete |
-| ATT&CK technique assessment | Complete |
-| Assessment of 20 techniques | Complete |
-| Technique assessment scope lock | Complete |
-| ATT&CK coverage matrix | Pending |
-| Sigma detection engineering | Pending |
-| Threat hunting | Pending |
-| Incident investigation and reporting | Pending |
-| Incident response playbooks | Pending |
-
-### Week 1: Data Familiarization and Assessment
-
-Week 1 focused on establishing the analytical environment, understanding available telemetry, and assessing attacker behaviours represented in the datasets.
-
-Key accomplishments:
-
-- Configured and validated the project environment.
-- Loaded and examined Windows EVTX and Zeek network datasets.
-- Reviewed available event types, fields, and telemetry limitations.
-- Assessed 20 proposed MITRE ATT&CK techniques.
-- Documented supporting evidence and investigation limitations.
-- Finalized the initial 20-technique assessment scope.
-
-**Assessment results:** 16 techniques had confirmed technique-related behaviour in the reviewed samples, while 4 investigations remained inconclusive. These results do not imply that all 20 techniques are currently detectable.
-
----
-
-## Data Sources
-
-The project currently uses two primary telemetry datasets.
-
-### 1. EVTX Attack Samples
-
-Windows Event Log samples containing activity associated with different adversary techniques.
-
-Telemetry includes:
-
-- Windows Security Event Logs
-- Sysmon events
-- PowerShell operational events
-- Authentication and logon events
-- Process creation and process access
-- Registry modifications
-- File creation activity
-- Service and scheduled task activity
-
-### 2. UWF-ZeekData22
-
-Network connection telemetry analyzed using Zeek-formatted records.
-
-Available fields include:
-
-- Source and destination IP addresses
-- Source and destination ports
-- Network protocols
-- Connection states
-- Packet and byte counts
-- Connection duration
-- ATT&CK-related labels
-
-**Data limitation:** The available Zeek sample does not expose DNS query names, record types, or response codes. This limits DNS command-and-control investigation.
-
----
-
-## MITRE ATT&CK Assessment
-
-A total of 20 techniques were assessed against the available telemetry.
-
-| Technique | ID | Investigation Outcome |
-|---|---|---|
-| Brute Force | T1110 | Inconclusive |
-| DCSync | T1003.006 | Confirmed |
-| LSASS Memory | T1003.001 | Confirmed |
-| Remote Desktop Protocol | T1021.001 | Confirmed activity |
-| SMB/Windows Admin Shares | T1021.002 | Confirmed activity |
-| PowerShell | T1059.001 | Confirmed |
-| Windows Command Shell | T1059.003 | Confirmed |
-| Process Injection | T1055 | Confirmed |
-| Network Service Discovery | T1046 | Confirmed probing |
-| Clear Windows Event Logs | T1070.001 | Confirmed |
-| Scheduled Task | T1053.005 | Confirmed |
-| Registry Run Keys/Startup Folder | T1547.001 | Confirmed |
-| Modify Registry | T1112 | Confirmed |
-| Windows Service | T1543.003 | Confirmed |
-| Service Execution | T1569.002 | Confirmed |
-| Remote System Discovery | T1018 | Inconclusive |
-| Local Account Discovery | T1087.001 | Confirmed |
-| Local Groups Discovery | T1069.001 | Inconclusive |
-| Ingress Tool Transfer | T1105 | Confirmed |
-| DNS | T1071.004 | Inconclusive |
-
-Investigation outcomes and final detection coverage classifications are separate. Final coverage will be determined only after detection rules are developed and tested.
-
----
+It does not involve developing a custom application, backend, database, or deploying a production SIEM.
 
 ## Repository Structure
 
@@ -132,8 +31,7 @@ Investigation outcomes and final detection coverage classifications are separate
 Cyberion-ThreatShield/
 │
 ├── datasets/
-│   ├── raw/
-│   └── processed/
+│   └── raw/
 │
 ├── documentation/
 │
@@ -151,88 +49,172 @@ Cyberion-ThreatShield/
 │   ├── 01_environment_validation.ipynb
 │   └── 02_detection_engineering.ipynb
 │
-├── sigma-rules/
+├── sigma/
+│   └── rules/
+│       ├── cdl_001_dcsync_replication.yml
+│       ├── cdl_002_lsass_process_access.yml
+│       ├── cdl_003_rdp_remote_logon.yml
+│       ├── cdl_004_admin_share_execution.yml
+│       ├── cdl_005_suspicious_powershell.yml
+│       ├── cdl_006_suspicious_cmd_execution.yml
+│       ├── cdl_007_suspicious_remote_thread.yml
+│       ├── cdl_008_network_service_discovery.yml
+│       ├── cdl_009_security_log_clearing.yml
+│       ├── cdl_010_scheduled_task_creation.yml
+│       ├── cdl_011_suspicious_service_installation.yml
+│       ├── cdl_012_registry_run_keys.yml
+│       ├── cdl_013_winlogon_shell_modification.yml
+│       ├── cdl_014_suspicious_service_execution.yml
+│       └── cdl_015_suspicious_wmi_execution.yml
 │
-├── threat-hunting/
-│
-├── .gitignore
-├── LICENSE
-└── README.md
+└── threat-hunting/
 ```
 
----
+## Data Sources
 
-## Four-Week Project Roadmap
+The project uses publicly available security telemetry, including:
 
-| Week | Focus | Expected Deliverables |
+| Dataset | Telemetry |
+|---|---|
+| EVTX Attack Samples | Windows event logs from simulated attack scenarios |
+| UWF-ZeekData22 | Zeek network telemetry |
+
+### Telemetry Categories
+
+- Windows Security Event Logs
+- Sysmon process creation and process access events
+- Windows registry events
+- Windows service and scheduled task events
+- Network connection telemetry
+- Zeek network logs
+
+The analysis preserves dataset boundaries. Events from unrelated datasets are not treated as correlated incidents without supporting evidence.
+
+## Detection Engineering
+
+Detection development is based on observed telemetry and mapped to MITRE ATT&CK techniques.
+
+### Current Detection Inventory
+
+**15 Sigma detection candidates authored**
+
+| Rule | Detection | ATT&CK |
 |---|---|---|
-| Week 1 | Data familiarization and technique assessment | Dataset inventory, data dictionary, initial ATT&CK assessment |
-| Week 2 | Detection engineering | 15+ Sigma rules, validation, ATT&CK coverage matrix |
-| Week 3 | Threat hunting and incident investigation | 2+ hunt reports, incident investigations, initial case reports |
-| Week 4 | Finalization and reporting | Remaining case reports, 3+ response playbooks, IOC research, executive summary and final presentation |
+| CDL-001 | DCSync Replication Rights Access | T1003.006 |
+| CDL-002 | Suspicious LSASS Process Access | T1003.001 |
+| CDL-003 | RDP Remote Logon | T1021.001 |
+| CDL-004 | Admin Share Execution | T1021.002 |
+| CDL-005 | Suspicious PowerShell Execution | T1059.001 |
+| CDL-006 | Suspicious Command Shell Execution | T1059.003 |
+| CDL-007 | Suspicious Remote Thread Creation | T1055 |
+| CDL-008 | Network Service Discovery | T1046 |
+| CDL-009 | Windows Security Log Clearing | T1070.001 |
+| CDL-010 | Scheduled Task Creation | T1053.005 |
+| CDL-011 | Suspicious Service Installation | T1543.003 |
+| CDL-012 | Registry Run Key Persistence | T1547.001 |
+| CDL-013 | Winlogon Shell Modification | T1547.004 |
+| CDL-014 | Suspicious Service Execution | T1569.002 |
+| CDL-015 | Suspicious WMI-Based Execution | T1047 |
 
----
+### Rule Validation Status
 
-## Project Deliverables
+All 15 authored rule files have passed:
 
-The engagement aims to produce:
+- YAML parsing.
+- Available Sigma CLI checks.
+- Rule error checks.
+- Condition error checks.
+- Validation issue checks.
 
-- 15 or more evidence-based Sigma detection rules.
-- MITRE ATT&CK coverage matrix.
-- At least 2 structured threat hunt reports.
-- At least 2 full incident investigation reports.
-- At least 3 incident response playbooks.
-- IOC research notes.
-- Dataset methodology and telemetry documentation.
-- Executive summary and final presentation.
+**Important:** Passing YAML parsing and CLI checks does not establish detection effectiveness. Broad sample matching, false-positive evaluation, missed-detection analysis, and coverage confirmation remain part of the testing phase.
 
-All submitted detection rules will be tested against actual telemetry, with false-positive considerations documented.
+## Project Progress
 
----
+### Week 1: Technique Assessment and Telemetry Familiarization
 
-## Methodology
+- Assessed 20 MITRE ATT&CK techniques.
+- Recorded 16 confirmed and 4 inconclusive technique assessments.
+- Retained all 20 techniques within the project scope.
+- Identified relevant telemetry sources and dataset limitations.
+- Established the detection engineering workflow.
 
-The project follows an evidence-driven workflow:
+### Week 2: Detection Engineering
 
-1. Dataset familiarization and telemetry validation.
-2. ATT&CK technique assessment.
-3. Detection opportunity identification.
-4. Sigma rule development.
-5. Rule testing against real attack telemetry.
-6. ATT&CK coverage evaluation.
-7. Hypothesis-driven threat hunting.
-8. Incident investigation and reporting.
-9. Incident response playbook development.
-10. Final documentation and review.
+- Developed 15 Sigma detection candidates.
+- Mapped each rule to a relevant MITRE ATT&CK technique.
+- Investigated supporting telemetry before rule development.
+- Created and organized Sigma YAML files.
+- Completed available YAML and Sigma CLI checks for all 15 rules.
 
-Investigation conclusions are based on available evidence. Missing telemetry and inconclusive findings are documented rather than treated as confirmed malicious activity.
+**Current position:** Initial rule-authoring milestone achieved. Broader detection testing and effectiveness evaluation are pending.
 
----
-### Current Progress
+## Remaining Project Deliverables
 
-**Week 2 - Day 1: Complete**
+| Deliverable | Target |
+|---|---:|
+| ATT&CK techniques assessed | 20 |
+| Sigma detection rules | 15+ |
+| Correlation-style rules | 3+ |
+| Threat hunts | 2+ |
+| Full incident case reports | 2+ |
+| Incident response playbooks | 3+ |
+| Telemetry source types | 3+ |
+| Data dictionary | 1 |
 
-- [x] Investigated 20 MITRE ATT&CK techniques.
-- [x] Assessed detection feasibility.
-- [x] Documented supporting telemetry and evidence.
-- [x] Identified telemetry limitations.
+### Upcoming Work
 
-**Next Phase: Sigma Detection Engineering**
+1. Test all 15 Sigma rules against relevant telemetry.
+2. Evaluate true-positive candidates, false positives, and missed detections.
+3. Develop at least three correlation-style detections.
+4. Update the MITRE ATT&CK coverage matrix based on testing.
+5. Conduct two or more hypothesis-driven threat hunts.
+6. Investigate confirmed detections and prepare incident case reports.
+7. Develop incident response playbooks.
+8. Complete final project documentation and executive summary.
 
-- [ ] Develop 15+ Sigma detection rules.
-- [ ] Develop 3+ correlation-style rules.
-- [ ] Validate detections and document false positives.
-- [ ] Complete ATT&CK coverage matrix.
-- [ ] Conduct 2+ threat hunts.
-- [ ] Prepare 2+ incident case reports.
-- [ ] Develop 3+ incident response playbooks.
+## Detection Evaluation Principles
 
-## Disclaimer
+The project distinguishes between:
 
-This repository is intended for educational, research, and portfolio purposes. It uses publicly available security datasets and does not represent monitoring or testing of a live production environment.
+- **Technique assessment:** Whether the technique was observed or investigated in the available evidence.
+- **Rule authorship:** Whether a Sigma detection candidate has been created.
+- **Rule validation:** Whether the rule passes available syntax and CLI checks.
+- **Detection testing:** Whether the rule matches relevant telemetry as expected.
+- **Coverage confirmation:** Whether testing supports the claimed detection coverage.
+
+Coverage will be classified as:
+
+- **Covered**
+- **Partially Covered**
+- **Not Covered**
+
+A rule's existence alone is not sufficient to classify a technique as covered.
+
+## Tools and Technologies
+
+- Python
+- Jupyter Notebook
+- Pandas
+- Sigma
+- Sigma CLI
+- Windows Event Logs (EVTX)
+- Sysmon
+- Zeek
+- MITRE ATT&CK
+- Git and GitHub
+
+## Project Philosophy
+
+The objective is not simply to write detection rules. It is to understand the telemetry behind attacker behaviour, build defensible detection logic, evaluate its limitations, and turn investigation findings into actionable security documentation.
+
+**Evidence first. Detection second. Validation always.**
 
 ---
 
 **Project:** Cyberion ThreatShield  
-**Engagement Reference:** CDL-DET-V2  
-**Focus:** Detection Engineering and Threat Hunting
+**Organization:** Cyberion Defense Labs  
+**Engagement:** Detection Engineering & Threat Hunting  
+**Project Code:** CDL-DET-V2  
+**PRD Version:** 2.0  
+**Duration:** 4 Weeks  
+**Repository:** [Cyberion ThreatShield on GitHub](https://github.com/DaRkZ1177/Cyberion-ThreatShield)
