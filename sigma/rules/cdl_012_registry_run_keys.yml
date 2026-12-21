@@ -1,0 +1,29 @@
+title: Windows Registry Run Keys Modification
+id: f12a5d9c-3e71-4b86-a240-7c1d9e530012
+status: experimental
+description: Detects Sysmon registry creation and value modification events involving
+  Windows Run and RunOnce registry locations, which may be used to establish persistence.
+references:
+- https://attack.mitre.org/techniques/T1547/001/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+logsource:
+  product: windows
+  category: registry_event
+detection:
+  selection_event:
+    EventID:
+    - 12
+    - 13
+  selection_run_keys:
+    TargetObject|contains:
+    - \CurrentVersion\Run\
+    - \CurrentVersion\RunOnce\
+    - \CurrentVersion\Run
+    - \CurrentVersion\RunOnce
+  condition: selection_event and selection_run_keys
+falsepositives:
+- Legitimate application installation
+- Software updates and application maintenance
+- Approved administrative configuration changes
+level: high

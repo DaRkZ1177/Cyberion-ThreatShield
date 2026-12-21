@@ -1,0 +1,25 @@
+title: Suspicious Service-Based Process Execution
+id: b14d7e2a-6c83-4f91-a520-9e3b8d640014
+status: experimental
+description: Detects processes launched by services.exe when the child executable
+  runs from a user profile directory. This may indicate suspicious service-based execution.
+references:
+- https://attack.mitre.org/techniques/T1569/002/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_event:
+    EventID: 1
+  selection_parent:
+    ParentImage|endswith: \services.exe
+  selection_user_path:
+    Image|contains: \Users\
+  condition: selection_event and selection_parent and selection_user_path
+falsepositives:
+- Legitimate services installed in user profile directories
+- Approved service deployment and administration
+- Enterprise software running from user-accessible locations
+level: high

@@ -1,0 +1,22 @@
+title: Windows Security Audit Log Cleared
+id: c9e5a21b-7d43-4f86-9b12-3e6a8d570009
+status: experimental
+description: Detects Windows Security Event ID 1102, indicating that the Security
+  audit log has been cleared.
+references:
+- https://attack.mitre.org/techniques/T1070/001/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+tags: []
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 1102
+  condition: selection
+falsepositives:
+- Authorized security audit log clearing
+- Approved administrative maintenance
+- Controlled security testing
+level: high

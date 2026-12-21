@@ -1,0 +1,22 @@
+title: Windows Scheduled Task Created
+id: d10f3b7a-8c21-4e95-a642-5b9d7f310010
+status: experimental
+description: Detects the creation of a scheduled task through Windows Security Event
+  ID 4698. Scheduled task creation may be used for persistence or execution.
+references:
+- https://attack.mitre.org/techniques/T1053/005/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4698
+  condition: selection
+falsepositives:
+- Legitimate administrative task creation
+- Windows maintenance and scheduled system tasks
+- Software installation and update processes
+- Approved automation and security management
+level: high

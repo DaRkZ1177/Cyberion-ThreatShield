@@ -1,0 +1,26 @@
+title: Suspicious Windows Service Installation
+id: e11f4c8b-9d32-4a76-b853-6c0e8a420011
+status: experimental
+description: Detects Windows service installation events where the registered service
+  executable path contains suspicious command interpreters or executable paths.
+references:
+- https://attack.mitre.org/techniques/T1543/003/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+logsource:
+  product: windows
+  service: system
+detection:
+  selection_event:
+    EventID: 7045
+  selection_suspicious_path:
+    ServiceFileName|contains:
+    - cmd.exe
+    - calc.exe
+    - '%COMSPEC%'
+  condition: selection_event and selection_suspicious_path
+falsepositives:
+- Approved administrative service deployment
+- Legitimate software installation using command interpreters
+- Authorized service testing and maintenance
+level: high

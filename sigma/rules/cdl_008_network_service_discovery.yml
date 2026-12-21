@@ -1,0 +1,32 @@
+title: Potential Windows Network Service Discovery
+id: b8d4f20a-3c71-4e96-8a52-7f1d9c860008
+status: experimental
+description: Detects Sysmon network connections to commonly targeted Windows services
+  that may provide context for network service discovery activity.
+references:
+- https://attack.mitre.org/techniques/T1046/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+tags:
+- attack.t1046
+logsource:
+  product: windows
+  category: network_connection
+detection:
+  selection:
+    EventID: 3
+    DestinationPort:
+    - 135
+    - 137
+    - 139
+    - 389
+    - 445
+    - 3389
+    - 5985
+  condition: selection
+falsepositives:
+- Legitimate SMB and file-sharing activity
+- Authorized RDP and remote administration
+- Active Directory LDAP queries
+- Approved network monitoring and asset discovery
+level: medium

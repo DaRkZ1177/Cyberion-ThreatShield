@@ -1,0 +1,23 @@
+title: Successful Remote Desktop Interactive Logon
+id: c3d8a71e-5f24-4b96-8a31-7d9e2f410003
+status: experimental
+description: Detects successful Windows RemoteInteractive logons that may indicate
+  RDP-based remote access.
+references:
+- https://attack.mitre.org/techniques/T1021/001/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+tags:
+- attack.t1021.001
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4624
+    LogonType: 10
+  condition: selection
+falsepositives:
+- Legitimate remote administration
+- Authorized helpdesk and remote support sessions
+level: medium

@@ -1,0 +1,27 @@
+title: Suspicious Windows Administrative Share Command Execution
+id: d4e9b82f-6a35-4c17-9b42-8e1f3a520004
+status: experimental
+description: Detects process creation events containing references to Windows administrative
+  shares such as ADMIN$ and C$.
+references:
+- https://attack.mitre.org/techniques/T1021/002/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+tags:
+- attack.t1021.002
+logsource:
+  product: windows
+  category: process_creation
+detection:
+  selection_event:
+    EventID: 1
+  selection_admin_share:
+    CommandLine|contains:
+    - ADMIN$
+    - C$
+  condition: selection_event and selection_admin_share
+falsepositives:
+- Authorized remote administration
+- Legitimate software deployment
+- Backup and system management operations
+level: high

@@ -1,0 +1,25 @@
+title: Suspicious PowerShell Remote Thread Creation
+id: a7c3e91f-2b64-4d85-9f12-6e8b4c750007
+status: experimental
+description: Detects Sysmon remote-thread creation where PowerShell creates a thread
+  in a Notepad process.
+references:
+- https://attack.mitre.org/techniques/T1055/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+tags:
+- attack.t1055
+logsource:
+  product: windows
+  category: create_remote_thread
+detection:
+  selection:
+    EventID: 8
+    SourceImage|endswith: \powershell.exe
+    TargetImage|endswith: \notepad.exe
+  condition: selection
+falsepositives:
+- Authorized debugging activity
+- Security testing and diagnostic tools
+- Legitimate software interacting with Notepad
+level: high

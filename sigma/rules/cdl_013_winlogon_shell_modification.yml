@@ -1,0 +1,24 @@
+title: Suspicious Winlogon Shell Registry Modification
+id: a13c6e9d-5f42-4b81-9d73-8e2f6a740013
+status: experimental
+description: Detects Sysmon Event ID 13 modifications to the Windows Winlogon Shell
+  registry value. Unexpected executables added to this value may establish logon persistence.
+  MITRE ATT&CK T1547.004.
+references:
+- https://attack.mitre.org/techniques/T1547/004/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+logsource:
+  product: windows
+  category: registry_event
+detection:
+  selection_event:
+    EventID: 13
+  selection_winlogon_shell:
+    TargetObject|contains: \Windows NT\CurrentVersion\Winlogon\Shell
+  condition: selection_event and selection_winlogon_shell
+falsepositives:
+- Authorized Windows logon configuration changes
+- Approved enterprise logon customization
+- Administrative system maintenance
+level: high

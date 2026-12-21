@@ -1,0 +1,30 @@
+title: Suspicious Process Access to LSASS
+id: a2b7c91e-6f42-4d83-9a15-2c8e7f310002
+status: experimental
+description: Detects potentially suspicious process access to LSASS using Sysmon Event
+  ID 10 and sensitive access rights.
+references:
+- https://attack.mitre.org/techniques/T1003/001/
+author: Cyberion Defense Labs
+date: '2026-12-21'
+tags:
+- attack.t1003.001
+logsource:
+  product: windows
+  category: process_access
+detection:
+  selection_target:
+    EventID: 10
+    TargetImage|endswith: \lsass.exe
+  selection_access:
+    GrantedAccess:
+    - '0x001fffff'
+    - '0x00001010'
+    - '0x00001000'
+    - '0x00001410'
+    - '0x001f1fff'
+  condition: selection_target and selection_access
+falsepositives:
+- Legitimate security software accessing LSASS
+- Authorized diagnostic and troubleshooting utilities
+level: high

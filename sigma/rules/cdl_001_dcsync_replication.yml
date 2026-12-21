@@ -1,0 +1,23 @@
+title: Suspicious DCSync Replication Rights Access
+id: 7f9a6c2e-4d31-4b82-9f16-1a5c8e3d0001
+status: experimental
+description: Detects Windows directory replication access involving the DS-Replication-Get-Changes-All
+  extended right.
+references:
+- https://attack.mitre.org/techniques/T1003/006/
+author: Cyberion Defense Labs
+date: 2026-12-21
+tags:
+- attack.t1003.006
+logsource:
+  product: windows
+  service: security
+detection:
+  selection:
+    EventID: 4662
+    AccessMask: '0x00000100'
+    Properties|contains: 1131f6ad-9c07-11d1-f79f-00c04fc2dcd2
+  condition: selection
+falsepositives:
+- Legitimate directory replication activity involving authorized accounts
+level: high
