@@ -2,10 +2,16 @@
 
 **Project:** Cyberion ThreatShield  
 **Engagement:** CDL-DET-V2  
-**Assessment Phase:** Completed (Week 1 to W2 D1)  
+**PRD Version:** 2.0  
+**Assessment Phase:** Completed  
+**Detection Engineering Phase:** Week 2 (Ongoing)  
 **Total Techniques Assessed:** 20  
 **Scope Status:** Locked  
-**Last Assessment Update:** W2 D1
+**Investigation Outcomes:** 16 Confirmed / 4 Inconclusive  
+**Sigma Detection Candidates Authored:** 15  
+**Rule Validation:** Available YAML parsing and Sigma CLI checks passed  
+**Detection Testing and Final Coverage:** Pending  
+**Last Assessment Update:** Week 2
 
 ---
 
@@ -22,24 +28,36 @@ Each investigation considered:
 - Sample context and available supporting evidence.
 - Visibility limitations and alternative explanations.
 
-### Investigation Outcomes
+### 1.1 Investigation Outcomes
 
 - **Confirmed:** Technique-related behaviour was observed in the reviewed attack samples.
-- **Inconclusive:** Relevant telemetry was available, but the evidence was insufficient to establish the specific behaviour.
+- **Inconclusive:** Relevant telemetry or related activity was available, but the evidence was insufficient to establish the specific technique behaviour.
 
-These investigation outcomes are separate from final detection coverage.
+These investigation outcomes describe the findings of the original technique assessments. They are separate from Sigma feasibility and final detection coverage.
 
-### Scope Decisions
+### 1.2 Scope Decisions
 
-All 20 techniques were retained in the assessment scope to satisfy the project assessment requirement. Retention does not imply that a technique is currently detectable.
+All 20 techniques were retained in the assessment scope to satisfy the project assessment requirement.
 
-### Sigma Feasibility Classifications
+Retention does not imply that a technique is currently detectable or that a corresponding detection rule has been validated.
+
+### 1.3 Sigma Feasibility Classifications
 
 - **Rule-ready:** Available evidence supports beginning focused Sigma rule development.
 - **Further Investigation Required:** Suspicious or related behaviour was observed, but additional validation is needed before reliable rule development.
 - **Not Currently Feasible:** Available telemetry is insufficient to support a reliable detection.
 
-These classifications do not mean that Sigma rules have already been authored or validated.
+These classifications describe development feasibility. They do not mean that Sigma rules have already been authored or validated.
+
+### 1.4 Detection Coverage Classifications
+
+Final detection coverage will be assessed separately:
+
+- **Covered:** A corresponding detection rule has been authored and successfully validated against relevant telemetry.
+- **Partially Covered:** A detection rule covers only part of the observed technique behaviour or has limited validation.
+- **Not Covered:** No sufficiently validated detection rule exists for the technique.
+
+Passing YAML parsing and available Sigma CLI checks does not, by itself, establish detection coverage.
 
 ---
 
@@ -61,6 +79,10 @@ These classifications do not mean that Sigma rules have already been authored or
 **Limitation:**
 
 Authentication failures were sparse, and most Event ID 4776 records had successful status codes.
+
+**Assessment Decision:**
+
+The available authentication telemetry was insufficient to establish brute-force behaviour. T1110 remains in scope as an inconclusive investigation.
 
 ### T1003.006 - DCSync
 
@@ -94,13 +116,17 @@ The finding represents activity in a dedicated attack sample, not proof of compr
 - Supporting process activity in dedicated LSASS dumping samples.
 - The evidence supports suspicious LSASS process-access and memory-dumping behaviour.
 
+**Limitation:**
+
+Process access to LSASS is not automatically malicious. Detection logic must consider the requesting process, access rights, and surrounding execution context.
+
 ---
 
 ## 3. Lateral Movement
 
 ### T1021.001 - Remote Desktop Protocol
 
-**Investigation Outcome:** Confirmed activity  
+**Investigation Outcome:** Confirmed  
 **Scope Decision:** Keep  
 **Sigma Feasibility:** Rule-ready
 
@@ -113,11 +139,11 @@ The finding represents activity in a dedicated attack sample, not proof of compr
 
 **Limitation:**
 
-The available records do not establish that every RDP connection was malicious.
+The available records do not establish that every RDP connection was malicious. Successful RemoteInteractive logons provide evidence of RDP activity but do not independently establish malicious remote access.
 
 ### T1021.002 - SMB/Windows Admin Shares
 
-**Investigation Outcome:** Confirmed activity  
+**Investigation Outcome:** Confirmed  
 **Scope Decision:** Keep  
 **Sigma Feasibility:** Rule-ready
 
@@ -151,6 +177,10 @@ Event ID 5145 access checks alone do not prove successful file transfer or execu
 - Sysmon process creation records containing PowerShell-related activity.
 - The samples provide evidence of PowerShell execution associated with attacker behaviours.
 
+**Limitation:**
+
+Not all PowerShell execution is malicious. Detection logic must focus on suspicious command-line characteristics and execution context.
+
 ### T1059.003 - Windows Command Shell
 
 **Investigation Outcome:** Confirmed  
@@ -163,6 +193,10 @@ Event ID 5145 access checks alone do not prove successful file transfer or execu
 - Security Event ID 4688.
 - Command-shell activity in Pass-the-Hash, scheduled-task, WMI, and persistence-related samples.
 - The investigation identified command-shell execution in dedicated attack samples.
+
+**Limitation:**
+
+Command-shell execution is common in legitimate administration. Suspicious commands and parent-process relationships provide additional investigative context.
 
 ### T1053.005 - Scheduled Task
 
@@ -200,6 +234,10 @@ Some scheduled-task modifications involve potentially legitimate Windows tasks. 
 - Sysmon Event ID 10 Process Access.
 - Examples include PowerShell targeting Notepad and other dedicated injection samples.
 - The records support process-injection-related behaviour.
+
+**Limitation:**
+
+Individual process-access or remote-thread events do not necessarily establish malicious injection. Source process, target process, access rights, and execution context must be considered.
 
 ### T1070.001 - Clear Windows Event Logs
 
@@ -298,7 +336,7 @@ Service state changes alone do not prove malicious execution. The presence of `s
 
 ### T1046 - Network Service Discovery
 
-**Investigation Outcome:** Confirmed probing behaviour  
+**Investigation Outcome:** Confirmed  
 **Scope Decision:** Keep  
 **Sigma Feasibility:** Rule-ready
 
@@ -312,11 +350,11 @@ Service state changes alone do not prove malicious execution. The presence of `s
 
 **Limitation:**
 
-Probing behaviour does not independently establish malicious intent.
+Probing behaviour does not independently establish malicious intent. Individual connections to common service ports are not sufficient to establish scanning activity without considering the broader connection pattern.
 
 ### T1018 - Remote System Discovery
 
-**Investigation Outcome:** Confirmed discovery-like activity  
+**Investigation Outcome:** Inconclusive  
 **Scope Decision:** Keep  
 **Sigma Feasibility:** Further Investigation Required
 
@@ -329,7 +367,11 @@ Probing behaviour does not independently establish malicious intent.
 
 **Limitation:**
 
-The evidence supports remote-system discovery-like activity, but direct remote-host enumeration output was not established. Network connections alone are insufficient to establish a reliable general-purpose detection.
+The evidence supports remote-system discovery-like activity, but direct remote-host enumeration output was not established. Network connections alone are insufficient to confirm the specific technique or support a reliable general-purpose detection.
+
+**Assessment Decision:**
+
+Retain T1018 in scope as an inconclusive investigation. Further investigation is required before assigning confirmed technique-related behaviour.
 
 ### T1087.001 - Account Discovery: Local Account
 
@@ -350,7 +392,7 @@ Some broader command matches involved unrelated account or system activity. Dete
 
 ### T1069.001 - Permission Groups Discovery: Local Groups
 
-**Investigation Outcome:** Confirmed  
+**Investigation Outcome:** Inconclusive  
 **Scope Decision:** Keep  
 **Sigma Feasibility:** Further Investigation Required
 
@@ -361,13 +403,16 @@ Some broader command matches involved unrelated account or system activity. Dete
 - The execution sequence includes:
   - `cmd.exe /c whoami /groups`, launched by `notepad.exe`.
   - `whoami /groups`, launched by `cmd.exe`.
-- The records provide direct evidence of local group membership discovery.
 
 **Limitation:**
 
 Both records originate from one dataset and the same execution sequence. No direct evidence was identified for `net localgroup`, `Get-LocalGroup`, or `Get-LocalGroupMember`.
 
 Event ID 4732 represents group membership modification, not group enumeration, and is not treated as direct discovery evidence.
+
+**Assessment Decision:**
+
+The observed commands are relevant to group discovery, but the limited evidence does not establish a sufficiently validated technique-specific finding. Retain T1069.001 in scope as inconclusive.
 
 ---
 
@@ -420,6 +465,10 @@ DNS query names, record types, answers, and response codes were unavailable. DNS
 
 The available telemetry is insufficient to investigate suspicious domain patterns, DNS tunnelling, or DNS-based command-and-control communication reliably.
 
+**Assessment Decision:**
+
+Retain T1071.004 in scope as an inconclusive investigation. The available DNS connection metadata does not provide sufficient visibility for a reliable DNS-based command-and-control detection.
+
 ---
 
 ## 9. Final Assessment Summary
@@ -427,40 +476,110 @@ The available telemetry is insufficient to investigate suspicious domain pattern
 | Category | Count |
 |---|---:|
 | Techniques assessed | 20 |
-| Confirmed technique-related behaviour | 18 |
-| Inconclusive investigations | 2 |
+| Confirmed technique-related behaviour | 16 |
+| Inconclusive investigations | 4 |
 | Techniques retained in scope | 20 |
 | Sigma feasibility: Rule-ready | 16 |
 | Sigma feasibility: Further Investigation Required | 3 |
 | Sigma feasibility: Not Currently Feasible | 1 |
-| Sigma rules authored during assessment | 0 |
+| Sigma detection candidates authored | 15 |
+| Candidates passing available YAML parsing and Sigma CLI checks | 15 |
 
-**Inconclusive investigations:**
-
-- T1110 - Brute Force.
-- T1071.004 - DNS.
-
-**Further investigation required for Sigma development:**
+### 9.1 Inconclusive Investigations
 
 - T1110 - Brute Force.
 - T1018 - Remote System Discovery.
-- T1069.001 - Local Groups Discovery.
+- T1069.001 - Permission Groups Discovery: Local Groups.
+- T1071.004 - Application Layer Protocol: DNS.
 
-**Not currently feasible for Sigma development:**
+### 9.2 Further Investigation Required for Sigma Development
 
-- T1071.004 - DNS.
+- T1110 - Brute Force.
+- T1018 - Remote System Discovery.
+- T1069.001 - Permission Groups Discovery: Local Groups.
 
-The 16 Rule-ready classifications indicate potential for focused Sigma development. They do not represent 16 completed or validated detections.
+### 9.3 Not Currently Feasible for Sigma Development
+
+- T1071.004 - Application Layer Protocol: DNS.
+
+The 16 Rule-ready classifications indicate potential for focused Sigma development. They do not represent completed or validated detections.
+
+Fifteen Sigma detection candidates have since been authored. All 15 passed the available YAML parsing and Sigma CLI checks.
+
+These checks establish that the rules passed the available validation checks. They do not establish broad detection effectiveness, false-positive performance, or final ATT&CK coverage.
+
+Detection testing and final coverage classification remain pending.
 
 ---
 
-## 10. Scope Lock and Detection Coverage
+## 10. Detection Engineering Progress
 
-All 20 techniques were retained for the assessment phase.
+### 10.1 Sigma Detection Candidates
 
-This scope decision does not imply that all techniques have detection coverage.
+The following 15 detection candidates have been authored during Week 2:
 
-The following final coverage classifications will be assigned after detection engineering and validation:
+| Rule ID | Detection Candidate | ATT&CK Technique |
+|---|---|---|
+| CDL-001 | DCSync | T1003.006 |
+| CDL-002 | LSASS Memory Access | T1003.001 |
+| CDL-003 | RDP Remote Logon | T1021.001 |
+| CDL-004 | SMB/Admin Share Activity | T1021.002 |
+| CDL-005 | Suspicious PowerShell | T1059.001 |
+| CDL-006 | Suspicious CMD | T1059.003 |
+| CDL-007 | Process Injection / Remote Thread | T1055 |
+| CDL-008 | Network Service Discovery | T1046 |
+| CDL-009 | Security Log Clearing | T1070.001 |
+| CDL-010 | Scheduled Task Creation | T1053.005 |
+| CDL-011 | Service Installation | T1543.003 |
+| CDL-012 | Registry Run Key Persistence | T1547.001 |
+| CDL-013 | Winlogon Shell Modification | T1547.004 |
+| CDL-014 | Service-Based Execution | T1569.002 |
+| CDL-015 | WMI-Based Execution | T1047 |
+
+**Validation status:**
+
+- 15 Sigma detection candidates authored.
+- All 15 passed available YAML parsing checks.
+- All 15 passed available Sigma CLI checks.
+- Broad detection testing remains pending.
+- False-positive and false-negative evaluation remains pending.
+- Final ATT&CK coverage classifications remain pending.
+
+**Mapping note:** CDL-013 (T1547.004) and CDL-015 (T1047) are additional detection candidates. They are not among the original 20 assessed techniques listed in this register. Their development does not change the original assessment total or its investigation outcome counts.
+
+### 10.2 Validation Limitations
+
+The available Sigma CLI checks provide an initial validation step. They must not be interpreted as complete production validation or proof that a rule detects every relevant instance of a technique.
+
+Further work must assess:
+
+- Whether the rule matches relevant attack telemetry.
+- Whether expected events are missed.
+- Whether benign activity generates alerts.
+- Whether required fields are available in the target telemetry.
+- Whether detection logic is sufficiently specific.
+- Whether additional event correlation is necessary.
+
+### 10.3 Current Project Position
+
+Week 2 detection engineering is ongoing.
+
+The 15 authored candidates represent progress in rule development, not completed ATT&CK coverage. Detection testing and final classification must be completed before coverage claims are assigned.
+
+---
+
+## 11. Scope Lock and Final Detection Coverage
+
+All 20 techniques remain in the assessment scope.
+
+The original investigation outcomes remain:
+
+- **16 Confirmed**
+- **4 Inconclusive**
+
+These outcomes must not be changed simply because a Sigma candidate has subsequently been authored.
+
+Final detection coverage will be assessed independently using the following classifications:
 
 - **Covered:** A corresponding detection rule has been authored and successfully validated against relevant telemetry.
 - **Partially Covered:** A detection rule covers only part of the observed technique behaviour or has limited validation.
@@ -468,22 +587,35 @@ The following final coverage classifications will be assigned after detection en
 
 Every coverage claim must be supported by a corresponding tested detection rule.
 
-Sigma rule IDs and final coverage classifications will be populated during the detection engineering phase.
+### 11.1 Next Activities
 
-### Next Phase: Detection Engineering and ATT&CK Coverage Mapping
+1. Continue detection testing against the available telemetry.
+2. Evaluate detection effectiveness and false-positive considerations.
+3. Develop at least 3 correlation-style detection rules.
+4. Document detection logic, required fields, severity rationale, and limitations.
+5. Update the MITRE ATT&CK coverage matrix based on actual rule validation.
+6. Conduct at least 2 hypothesis-driven threat hunts.
+7. Prepare at least 2 full incident case reports.
+8. Develop at least 3 incident response playbooks.
 
-Planned activities:
+---
 
-1. Select evidence-backed detection candidates.
-2. Develop at least 15 Sigma detection rules.
-3. Develop at least 3 correlation-style Sigma rules.
-4. Validate detections against available telemetry.
-5. Document detection logic, relevant fields, severity rationale, and false-positive considerations.
-6. Update the MITRE ATT&CK coverage matrix based on actual rule validation.
-7. Conduct at least 2 hypothesis-driven threat hunts.
-8. Prepare at least 2 full incident case reports.
-9. Develop at least 3 incident response playbooks.
+## 12. Assessment Conclusion
+
+The original assessment investigated 20 MITRE ATT&CK techniques using the available EVTX Attack Samples and UWF-ZeekData22 telemetry.
+
+The investigation identified 16 techniques with confirmed technique-related behaviour and 4 inconclusive investigations. All 20 techniques were retained in scope.
+
+The assessment established evidence-backed opportunities for detection engineering while documenting visibility gaps and limitations that affect reliable detection.
+
+During the subsequent detection engineering phase, 15 Sigma detection candidates were authored. All 15 passed the available YAML parsing and Sigma CLI checks.
+
+However, passing these checks does not establish detection effectiveness or final ATT&CK coverage. Broad detection testing, false-positive and false-negative evaluation, correlation development, and final coverage mapping remain ongoing.
 
 **Assessment Status:** Complete  
+**Investigation Outcomes:** 16 Confirmed / 4 Inconclusive  
 **Scope Status:** Locked  
-**Next Phase:** Detection Engineering and ATT&CK Coverage Mapping
+**Sigma Detection Candidates:** 15 Authored  
+**Available Rule Checks:** Passed for all 15 candidates  
+**Detection Engineering Status:** Ongoing  
+**Final ATT&CK Coverage:** Pending
