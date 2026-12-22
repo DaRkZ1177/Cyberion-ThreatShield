@@ -8,6 +8,9 @@ references:
 - https://attack.mitre.org/techniques/T1547/004/
 author: Cyberion Defense Labs
 date: '2026-12-21'
+tags:
+  - attack.persistence
+  - attack.t1547.004
 logsource:
   product: windows
   category: registry_event
